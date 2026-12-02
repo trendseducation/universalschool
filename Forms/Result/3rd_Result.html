@@ -19,7 +19,8 @@
    6. Reduced box-shadow complexity (fewer blur layers)
    7. Merged duplicate @keyframes
    8. Removed vendor prefixes covered by modern browsers
-    ============================================================ */
+   9. NEW: Grade dropdown styling for FS/SS grading system
+   ============================================================ */
 
 /* ============================================================
    🎨 CSS CUSTOM PROPERTIES (Single source of truth)
@@ -101,9 +102,7 @@ body {
     color: var(--text-main);
     min-height: 100vh;
     padding: 20px 16px;
-    /* GPU hint for theme switch */
     transition: background var(--normal), color var(--normal);
-    /* Hide scrollbar everywhere (matches original) */
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
@@ -131,6 +130,10 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     from { opacity:0; transform: translate3d(120%, 0, 0); }
     to   { opacity:1; transform: translate3d(0, 0, 0); }
 }
+@keyframes skeletonPulse {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
 
 /* Reduced motion - respect user preference */
 @media (prefers-reduced-motion: reduce) {
@@ -152,7 +155,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
-    /* GPU composite */
     will-change: transform;
 }
 
@@ -167,7 +169,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
 
 .page {
     display: none;
-    /* content-visibility:auto skips rendering off-screen pages */
     content-visibility: auto;
     contain-intrinsic-size: 800px;
 }
@@ -197,7 +198,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     height: 44px;
     width: auto;
     object-fit: contain;
-    /* Lazy loaded via loading="lazy" in HTML */
     will-change: auto;
 }
 [data-theme="dark"] .brand-logo { filter: brightness(0) invert(1); }
@@ -205,7 +205,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
 .brand-text {
     font-size: 1.45rem;
     font-weight: 800;
-    /* Gradient text - no paint cost since static */
     background: linear-gradient(135deg, var(--accent), var(--yellow));
     -webkit-background-clip: text;
     background-clip: text;
@@ -239,7 +238,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     font-weight: 800;
     letter-spacing: 0.4px;
     text-transform: uppercase;
-    /* Simplified shadow */
     box-shadow: 0 4px 12px -4px rgba(29,78,216,0.5);
 }
 .page-title-chip i { color: var(--yellow); }
@@ -259,7 +257,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     align-items: center;
     gap: 8px;
     justify-content: center;
-    /* Prevent sub-pixel jitter during transform */
     backface-visibility: hidden;
 }
 .btn-primary {
@@ -312,9 +309,7 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     border: 2px solid var(--input-border);
     background: var(--input-bg);
     color: var(--text-main);
-    font-size: 0.9rem;
     font-family: inherit;
-    /* Prevent iOS zoom */
     font-size: max(0.9rem, 16px);
     transition: border-color var(--fast), box-shadow var(--fast);
 }
@@ -657,7 +652,56 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
 }
 
 /* ============================================================
-   📄 FORM PAGES (Page 3)
+   🎓 GRADE DROPDOWN (NEW)
+   ============================================================ */
+.grade-select {
+    width: 100%;
+    min-width: 90px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 2px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.92rem;
+    text-align: center;
+    text-align-last: center;
+    cursor: pointer;
+    transition: border-color var(--fast), box-shadow var(--fast), background var(--fast);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 14px;
+    padding-right: 30px;
+}
+[data-theme="dark"] .grade-select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+}
+.grade-select:hover {
+    border-color: var(--accent-2);
+}
+.grade-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.grade-select option {
+    font-weight: 700;
+    background: var(--bg-card);
+    color: var(--text-main);
+    padding: 8px;
+}
+.grade-select option:first-child {
+    color: var(--text-light);
+    font-style: italic;
+}
+
+/* ============================================================
+   📄 FORM PAGES
    ============================================================ */
 .page-tabs-wrapper {
     width: 100%;
@@ -947,6 +991,15 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     gap: 8px;
 }
 .student-item:hover { background: var(--accent-soft); transform: translate3d(4px,0,0); }
+.student-item.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: rgba(239,68,68,0.04);
+}
+.student-item.is-disabled:hover {
+    transform: none;
+    background: rgba(239,68,68,0.04);
+}
 .student-item .std-badge {
     font-size: 0.7rem;
     padding: 3px 10px;
@@ -1040,10 +1093,6 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     background-size: 200% 100%;
     animation: skeletonPulse 1.4s ease-in-out infinite;
 }
-@keyframes skeletonPulse {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-}
 .skeleton-bar.w-60 { width: 60%; }
 .skeleton-bar.w-40 { width: 40%; }
 .skeleton-bar.w-30 { width: 30%; }
@@ -1071,6 +1120,7 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
     .desktop-buttons { display: none; }
     .mobile-buttons { display: flex; }
     .mobile-controls { display: flex; }
+    #sortSelect { display: none !important; }
     .top-bar { padding: 0.6rem 1rem; border-radius: 32px; }
     .brand-text { font-size: 1.15rem; }
     .brand-logo { height: 38px; }
@@ -1091,6 +1141,7 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
         transform: scale(0.85);
         width: 117% !important;
     }
+    .grade-select { font-size: 0.85rem; padding: 6px 24px 6px 6px; background-size: 12px; }
 }
 
 @media (max-width: 480px) {
@@ -1111,6 +1162,7 @@ body * { scrollbar-width:none; -ms-overflow-style:none; }
         transform: scale(0.62);
         width: 161% !important;
     }
+    .grade-select { font-size: 0.8rem; min-width: 70px; }
 }
 
 /* ============================================================
@@ -1139,7 +1191,6 @@ textarea:focus-visible {
          ============================================================ -->
     <header class="top-bar">
         <div class="brand-area">
-            <!-- ✅ Lazy-load logo: loading="lazy" + decoding="async" -->
             <img class="brand-logo"
                  src="https://lh3.googleusercontent.com/d/1Vhe8N8xtlYhf1mYkZGo4lbHjSy6cCht9"
                  alt="Romiya Primary English School logo"
@@ -1164,7 +1215,6 @@ textarea:focus-visible {
             <div class="toolbar-row">
                 <div class="search-wrapper">
                     <i class="fas fa-search" aria-hidden="true"></i>
-                    <!-- ✅ Debounced input (JS: 300ms) -->
                     <input type="text"
                            id="searchInput"
                            placeholder="Search by Student Name, G.R. No, Std, Div..."
@@ -1223,7 +1273,7 @@ textarea:focus-visible {
                         </tr>
                     </thead>
                     <tbody id="tableBody">
-                        <!-- ✅ SKELETON LOADER — 6 placeholder rows for smooth appearance -->
+                        <!-- ✅ SKELETON LOADER — 6 placeholder rows -->
                         <tr class="skeleton-row">
                             <td><div class="skeleton-bar w-30"></div></td>
                             <td><div class="skeleton-bar w-80"></div></td>
@@ -1273,7 +1323,7 @@ textarea:focus-visible {
     </div>
 
     <!-- ============================================================
-         🔍 PAGE 2 — DETAIL VIEW (lazy rendered)
+         🔍 PAGE 2 — DETAIL VIEW
          ============================================================ -->
     <div id="page2" class="page">
         <div class="table-card">
@@ -1302,7 +1352,7 @@ textarea:focus-visible {
     </div>
 
     <!-- ============================================================
-         ➕ PAGE 3 — ADD RESULT FORM (lazy rendered)
+         ➕ PAGE 3 — ADD RESULT FORM
          ============================================================ -->
     <div id="page3" class="page">
         <div class="table-card" style="padding: 1.2rem;">
@@ -1479,9 +1529,9 @@ textarea:focus-visible {
                             <tbody id="fsTbody"></tbody>
                             <tfoot>
                                 <tr class="total-row">
-                                    <td colspan="2"><strong>Total</strong></td>
-                                    <td id="fsTotalMarksCell">0</td>
-                                    <td id="fsActualTotalCell">0</td>
+                                    <td colspan="2"><strong>Grade Summary</strong></td>
+                                    <td id="fsGradeSummaryCell">—</td>
+                                    <td id="fsPercentageCell">0.00%</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -1553,9 +1603,9 @@ textarea:focus-visible {
                             <tbody id="ssTbody"></tbody>
                             <tfoot>
                                 <tr class="total-row">
-                                    <td colspan="2"><strong>Total</strong></td>
-                                    <td id="ssTotalMarksCell">0</td>
-                                    <td id="ssActualTotalCell">0</td>
+                                    <td colspan="2"><strong>Grade Summary</strong></td>
+                                    <td id="ssGradeSummaryCell">—</td>
+                                    <td id="ssPercentageCell">0.00%</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -1756,18 +1806,18 @@ textarea:focus-visible {
 
 </div>
 
-  <script>
+   <script>
 // ================================================================
-// 📚 Romiya Primary English School | 3rd Std Result — FULL JS (v4)
+// 📚 Romiya Primary English School | JR & 3rd Std Result — FULL JS (v5)
 // ================================================================
 // ✅ Auth + theme
 // ✅ List / Detail / Add Form (3 pages, single file)
-// ✅ FS/SS/Attendance with auto %/grade/result
+// ✅ FS/SS GRADING SYSTEM (A1..E2 dropdowns, grade-based result)
 // ✅ Edit each section individually via popup modal
 // ✅ Print Preview: 2 clean pages, visible colors, fixed borders
 // ✅ Birth Date saved DD/MM/YYYY, printed DD-MMM-YY
 // ✅ OPTIMIZED: deferred load, debounced inputs, batched fetches,
-//    5-min cache + ETag, skeleton loaders, diff-based rendering,
+//    5-min cache, skeleton loaders, diff-based rendering,
 //    background auto-refresh, transform-only animations
 // ================================================================
 
@@ -1901,7 +1951,7 @@ const CONFIG = {
     SHEET_NAME: 'STD_3',
     ADMISSION_SPREADSHEET_ID: '1STZ_BN_WKH_i88jaRc8ykXsg1wEH6p_bSxEOPAH2AA8',
     ADMISSION_SHEET: 'STD_3',
-    CACHE_TTL: 5 * 60 * 1000, // ✅ 5 minutes
+    CACHE_TTL: 5 * 60 * 1000,
     LOGO_FILE_ID: '1Vhe8N8xtlYhf1mYkZGo4lbHjSy6cCht9',
     LOGO_URL: 'https://lh3.googleusercontent.com/d/1Vhe8N8xtlYhf1mYkZGo4lbHjSy6cCht9',
     LOGO_FALLBACKS: [
@@ -1911,16 +1961,38 @@ const CONFIG = {
     ]
 };
 
+// ================================================================
+// 🎓 GRADING SYSTEM
+// ================================================================
+const GRADE_TO_PERCENT = {
+    A1: 95, A2: 85, B1: 75, B2: 65,
+    C1: 55, C2: 45, D: 36.5, E1: 26, E2: 10
+};
+const GRADE_OPTIONS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E1', 'E2'];
+
+// Subject config — keys map exactly to Google Sheet headers.
+// `subjectCol`    = column where the subject display name is written
+// `totalCol`      = column where the grade is written (per your spec)
+// `actualCol`     = column where the grade is written (per your spec)
 const SUBJECTS = [
-    { name: "English", total: 40, shortName: "Eng" },
-    { name: "Marathi", total: 40, shortName: "Marathi" },
-    { name: "Hindi", total: 40, shortName: "Hindi" },
-    { name: "Mathematics", total: 40, shortName: "Maths" },
-	{ name: "EVS Part 1", total: 40, shortName: "EVS P1" },
-	{ name: "EVS Part 2", total: 40, shortName: "EVS P2" },
-    { name: "General Knowledge", total: 30, shortName: "GK" },
-    { name: "Work Experience", total: 30, shortName: "WE" },
-    { name: "DR", total: 30, shortName: "DR" }
+    { displayName: "English",                subjectCol: "FS English",         totalCol: "FS Eng Total Marks",   actualCol: "FS Eng Actual Marks",
+      ssSubjectCol: "SS English",           ssTotalCol: "SS Eng Total Marks",     ssActualCol: "SS Eng Actual Marks" },
+    { displayName: "Marathi",                subjectCol: "FS Marathi",         totalCol: "FS Marathi Total Marks", actualCol: "FS Marathi Actual Marks",
+      ssSubjectCol: "SS Marathi",           ssTotalCol: "SS Marathi Total Marks", ssActualCol: "SS Marathi Actual Marks" },
+    { displayName: "Hindi",                  subjectCol: "FS Hindi",           totalCol: "FS Hindi Total Marks", actualCol: "FS Hindi Actual Marks",
+      ssSubjectCol: "SS Hindi",             ssTotalCol: "SS Hindi Total Marks",   ssActualCol: "SS Hindi Actual Marks" },
+    { displayName: "Mathematics",            subjectCol: "FS Mathematics",     totalCol: "FS Maths Total Marks", actualCol: "FS Maths Actual Marks",
+      ssSubjectCol: "SS Mathematics",       ssTotalCol: "SS Maths Total Marks",   ssActualCol: "SS Maths Actual Marks" },
+    { displayName: "General Science / EVS 1", subjectCol: "FS EVS 1",          totalCol: "FS EVS 1 Total Marks", actualCol: "FS EVS 1 Actual Marks",
+      ssSubjectCol: "SS EVS 1",             ssTotalCol: "SS EVS 1 Total Marks",   ssActualCol: "SS EVS 1 Actual Marks" },
+    { displayName: "Social Studies / EVS 2",  subjectCol: "FS EVS 2",          totalCol: "FS EVS 2 Total Marks", actualCol: "FS EVS 2 Actual Marks",
+      ssSubjectCol: "SS EVS 2",             ssTotalCol: "SS EVS 2 Total Marks",   ssActualCol: "SS EVS 2 Actual Marks" },
+    { displayName: "Arts",                   subjectCol: "FS Arts",            totalCol: "FS Arts Total Marks",  actualCol: "FS Arts Actual Marks",
+      ssSubjectCol: "SS Arts",              ssTotalCol: "SS Arts Total Marks",    ssActualCol: "SS Arts Actual Marks" },
+    { displayName: "Work Experience",        subjectCol: "FS Work Experience", totalCol: "FS WE Total Marks",    actualCol: "FS WE Actual Marks",
+      ssSubjectCol: "SS Work Experience",   ssTotalCol: "SS WE Total Marks",      ssActualCol: "SS WE Actual Marks" },
+    { displayName: "Health & Phy Education", subjectCol: "FS Phy",             totalCol: "FS Phy Total Marks",   actualCol: "FS Phy Actual Marks",
+      ssSubjectCol: "SS Phy",               ssTotalCol: "SS Phy Total Marks",     ssActualCol: "SS Phy Actual Marks" }
 ];
 
 const MONTHS_LIST = ['June','July','August','Sept','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
@@ -1939,19 +2011,15 @@ let dataLoaded = false;
 let allAdmissionStudents = [];
 let selectedStudent = null;
 let admissionLoaded = false;
-let searchDebounceTimer = null;
 let sortMode = 'sr-asc';
 
-let fsInputs = [], ssInputs = [];
 let fsSpecialProgress = '', fsGood = '', fsRemarks = '';
 let ssSpecialProgress = '', ssGood = '', ssRemarks = '';
 let noteModalContext = { semester: '', field: '' };
 let saveInProgress = false;
 let currentEditSection = null;
 
-// ✅ Background refresh throttling
 let lastBgRefresh = 0;
-let focusThrottle = 0;
 
 const $ = id => document.getElementById(id);
 
@@ -2029,11 +2097,8 @@ function formatDateForPrint(dateStr) {
         d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
     } else {
         m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-        if (m) {
-            d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-        } else {
-            d = new Date(s);
-        }
+        if (m) d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        else d = new Date(s);
     }
     if (isNaN(d.getTime())) return s;
     const day = String(d.getDate()).padStart(2, '0');
@@ -2092,9 +2157,17 @@ function getGradeFromPercentage(p) {
     return "E2";
 }
 
-function calculateResult(actual, total) {
-    if (total === 0) return 'Pending';
-    return ((actual / total) * 100) >= 35 ? 'Pass' : 'Fail';
+function calculateResultFromGrades(grades) {
+    const valid = grades.filter(g => GRADE_TO_PERCENT[g] !== undefined);
+    if (valid.length === 0) return 'Pending';
+    const avg = valid.reduce((s, g) => s + GRADE_TO_PERCENT[g], 0) / valid.length;
+    return avg >= 35 ? 'Pass' : 'Fail';
+}
+
+function calculatePercentageFromGrades(grades) {
+    const valid = grades.filter(g => GRADE_TO_PERCENT[g] !== undefined);
+    if (valid.length === 0) return 0;
+    return valid.reduce((s, g) => s + GRADE_TO_PERCENT[g], 0) / valid.length;
 }
 
 function getFullMonthName(short) {
@@ -2114,7 +2187,6 @@ function formatDisplayValue(v) {
     return String(v);
 }
 
-// ✅ Debounce utility (reusable)
 function debounce(fn, delay) {
     let timer;
     return function(...args) {
@@ -2124,7 +2196,7 @@ function debounce(fn, delay) {
 }
 
 // ================================================================
-// IMAGE PRELOAD (base64 for print)
+// IMAGE PRELOAD (for print)
 // ================================================================
 function fetchImageAsDataURL(url) {
     return new Promise(resolve => {
@@ -2173,13 +2245,13 @@ function getCachedLogo() {
 }
 
 // ================================================================
-// 💾 CACHE (localStorage + 5-min TTL + ETag)
+// 💾 CACHE (localStorage + 5-min TTL)
 // ================================================================
-const CACHE_KEY = 'STD_3_records_cache_v4';
-const CACHE_VERSION_KEY = 'STD_3_records_version_v4';
-const CACHE_TS_KEY = 'STD_3_records_ts_v4';
-const ETAG_KEY = 'STD_3_records_etag_v4';
-const CURRENT_CACHE_VERSION = '4.0';
+const CACHE_KEY = 'STD_3_records_cache_v5';
+const CACHE_VERSION_KEY = 'STD_3_records_version_v5';
+const CACHE_TS_KEY = 'STD_3_records_ts_v5';
+const ETAG_KEY = 'STD_3_records_etag_v5';
+const CURRENT_CACHE_VERSION = '5.0';
 
 function getCache() {
     try {
@@ -2216,7 +2288,7 @@ function clearCache() {
 }
 
 // ================================================================
-// 🎯 FETCH ADMISSION STUDENTS (with cache)
+// 🎯 FETCH ADMISSION STUDENTS
 // ================================================================
 const ADMISSION_CACHE_KEY = 'STD_3_admission_cache_v1';
 const ADMISSION_CACHE_TS_KEY = 'STD_3_admission_ts_v1';
@@ -2224,7 +2296,6 @@ const ADMISSION_CACHE_TS_KEY = 'STD_3_admission_ts_v1';
 async function fetchAdmissionStudents(forceRefresh = false) {
     if (!forceRefresh && admissionLoaded && allAdmissionStudents.length > 0) return allAdmissionStudents;
 
-    // ✅ Try cache first
     if (!forceRefresh) {
         try {
             const cached = localStorage.getItem(ADMISSION_CACHE_KEY);
@@ -2260,12 +2331,12 @@ async function fetchAdmissionStudents(forceRefresh = false) {
 }
 
 // ================================================================
-// 🎯 FETCH EXISTING STUDENT NAMES FROM RESULT SHEET
+// 🎯 FETCH EXISTING STUDENT NAMES
 // ================================================================
 const EXISTING_NAMES_CACHE_KEY = 'STD_3_existing_names_cache_v1';
 const EXISTING_NAMES_CACHE_TS_KEY = 'STD_3_existing_names_ts_v1';
 
-let existingResultNames = null;   // Set<string> — lowercase names already in STD_3 result sheet
+let existingResultNames = null;
 
 async function fetchExistingResultNames(forceRefresh = false) {
     if (!forceRefresh && existingResultNames) return existingResultNames;
@@ -2306,14 +2377,13 @@ async function fetchExistingResultNames(forceRefresh = false) {
 }
 
 // ================================================================
-// 🎯 FETCH TARGET RECORDS (with ETag + cache)
+// 🎯 FETCH TARGET RECORDS
 // ================================================================
 async function loadRecords(forceRefresh = false) {
     const tableBody = $('tableBody');
     if (!tableBody) return;
     if (!forceRefresh && dataLoaded && allRecords.length > 0) { renderTable(); return; }
 
-    // ✅ Fast path: cache hit (no network)
     if (!forceRefresh) {
         const cached = getCache();
         if (cached && Array.isArray(cached) && cached.length > 0) {
@@ -2326,37 +2396,16 @@ async function loadRecords(forceRefresh = false) {
         }
     }
 
-    // Show skeleton loading state on force refresh
     tableBody.innerHTML = buildSkeletonRows(6);
 
     try {
         const url = `${CONFIG.SCRIPT_URL}?spreadsheetId=${CONFIG.SPREADSHEET_ID}&sheetName=${CONFIG.SHEET_NAME}&_=${Date.now()}`;
-        const etag = localStorage.getItem(ETAG_KEY);
-        const headers = etag ? { 'If-None-Match': etag } : {};
-
-        const r = await fetch(url, { headers });
-
-        // ✅ 304 Not Modified — server says cache is fresh
-        if (r.status === 304) {
-            console.log('✅ Cache still valid (304)');
-            const cached = getCache();
-            if (cached) {
-                allRecords = cached;
-                dataLoaded = true;
-                renderTable();
-            }
-            return;
-        }
-
+        const r = await fetch(url);
         const result = await r.json();
 
         if (result.status === 'success' && Array.isArray(result.data)) {
             allRecords = result.data.map((item, idx) => ({ ...item, _rowIndex: idx + 2 }));
             setCache(allRecords);
-
-            const newEtag = r.headers.get('ETag');
-            if (newEtag) localStorage.setItem(ETAG_KEY, newEtag);
-
             dataLoaded = true;
             renderTable();
             showToast(`✅ Loaded ${allRecords.length} records`, 'success');
@@ -2389,7 +2438,6 @@ async function loadRecords(forceRefresh = false) {
     }
 }
 
-// ✅ Skeleton rows for progressive rendering
 function buildSkeletonRows(count) {
     let html = '';
     for (let i = 0; i < count; i++) {
@@ -2406,7 +2454,9 @@ function buildSkeletonRows(count) {
     return html;
 }
 
-// ✅ Diff-based refresh: only re-render if data changed
+function handleRetry() { loadRecords(true); }
+function handleClearCache() { clearCache(); loadRecords(true); showToast('🧹 Cache cleared', 'info'); }
+
 async function silentRefresh() {
     try {
         const url = `${CONFIG.SCRIPT_URL}?spreadsheetId=${CONFIG.SPREADSHEET_ID}&sheetName=${CONFIG.SHEET_NAME}&_=${Date.now()}`;
@@ -2414,11 +2464,9 @@ async function silentRefresh() {
         const result = await r.json();
         if (result.status === 'success' && Array.isArray(result.data)) {
             const newData = result.data.map((item, idx) => ({ ...item, _rowIndex: idx + 2 }));
-            // Cheap diff: compare JSON (only if count same OR content differs)
             if (JSON.stringify(allRecords) !== JSON.stringify(newData)) {
                 allRecords = newData;
                 setCache(allRecords);
-                // ✅ Only re-render if we're on the list page
                 if ($('page1')?.classList.contains('active-page')) {
                     renderTable($('searchInput')?.value || '');
                 }
@@ -2428,12 +2476,10 @@ async function silentRefresh() {
     } catch (e) { /* silent */ }
 }
 
-// ✅ Throttled background refresh
 function scheduleBackgroundRefresh() {
     const now = Date.now();
     if (now - lastBgRefresh < CONFIG.CACHE_TTL) return;
     if (document.hidden) return;
-
     lastBgRefresh = now;
     setTimeout(() => {
         if (document.hidden) return;
@@ -2441,7 +2487,6 @@ function scheduleBackgroundRefresh() {
     }, 5000);
 }
 
-// ✅ Cheap ping: only fetch row count, not full data
 async function pingForChanges() {
     if (document.hidden) return;
     try {
@@ -2471,7 +2516,6 @@ function sortRecords(records) {
     }
 }
 
-// ✅ Batch DOM as strings, then single innerHTML set (faster than appendChild loop)
 function renderTable(filter = '') {
     const tableBody = $('tableBody');
     if (!tableBody) return;
@@ -2498,7 +2542,7 @@ function renderTable(filter = '') {
             <tr><td colspan="5">
                 <div class="empty-container">
                     <span class="empty-icon">📚</span>
-                    <p class="empty-title">${searchLower ? 'No matching records found' : 'No JR/3rd Std records yet'}</p>
+                    <p class="empty-title">${searchLower ? 'No matching records found' : '3rd Std records yet'}</p>
                     <p style="color:var(--text-light); margin-top:6px;">${searchLower ? 'Try a different search term' : 'Click "Add Result" to add the first entry'}</p>
                 </div>
             </td></tr>
@@ -2506,9 +2550,8 @@ function renderTable(filter = '') {
         return;
     }
 
-    // ✅ Build all rows as a single HTML string (much faster than createElement loop)
     let rowsHtml = '';
-    list.forEach((record, i) => {
+    list.forEach((record) => {
         const actualIndex = allRecords.indexOf(record);
         const srNo = record['Sr. No'] || (actualIndex + 1);
         const studentName = record['Student Name'] || '—';
@@ -2535,9 +2578,6 @@ function renderTable(filter = '') {
 
     tableBody.innerHTML = rowsHtml;
 
-    // ✅ Event delegation via single listener (better than N listeners)
-    // We attach once per render — could be optimized further with a delegated listener on tbody,
-    // but keeping it simple & safe.
     tableBody.querySelectorAll('.view-action-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             const index = parseInt(this.getAttribute('data-index'), 10);
@@ -2580,7 +2620,7 @@ function goToFormPage(n) {
 }
 
 // ================================================================
-// DETAIL VIEW (COLLAPSIBLE)
+// DETAIL VIEW
 // ================================================================
 function showDetailView(record) {
     if (!record) { showToast('❌ No record to display', 'error'); return; }
@@ -2598,7 +2638,6 @@ function showDetailView(record) {
     const fsClass = fsResult === 'Pass' ? 'pass-bg' : fsResult === 'Fail' ? 'fail-bg' : '';
     const ssClass = ssResult === 'Pass' ? 'pass-bg' : ssResult === 'Fail' ? 'fail-bg' : '';
 
-    // ✅ Build entire detail DOM as a string
     container.innerHTML = `
         <div class="detail-hero">
             <div class="detail-hero-left">
@@ -2647,15 +2686,12 @@ function showDetailView(record) {
     renderSSSection(record);
     renderAttendanceSection(record);
 
-    // Wire collapsible clicks
     container.querySelectorAll('.collapsible').forEach(btn => {
         btn.addEventListener('click', function() {
-            const section = this.getAttribute('data-section');
-            handleCollapse(section);
+            handleCollapse(this.getAttribute('data-section'));
         });
     });
 
-    // Auto-open profile
     requestAnimationFrame(() => {
         const content = document.getElementById('content-profile');
         if (content) content.style.maxHeight = content.scrollHeight + 'px';
@@ -2665,8 +2701,7 @@ function showDetailView(record) {
 }
 
 function handleCollapse(clicked) {
-    const sections = ['profile', 'fs', 'ss', 'attendance'];
-    sections.forEach(section => {
+    ['profile', 'fs', 'ss', 'attendance'].forEach(section => {
         const content = document.getElementById(`content-${section}`);
         const button = document.querySelector(`.collapsible[data-section="${section}"]`);
         if (content && button) {
@@ -2724,27 +2759,26 @@ function renderProfileSection(s) {
 
 function renderFSSection(s) {
     const section = document.getElementById('content-fs');
-    let totalActual = 0, totalMax = 0;
+    if (!section) return;
 
     let subjectRows = '';
+    const grades = [];
     SUBJECTS.forEach((sub, i) => {
-        const total = s[`FS ${sub.shortName} Total Marks`] || sub.total;
-        const actual = s[`FS ${sub.shortName} Actual Marks`] || 0;
-        totalMax += parseFloat(total) || 0;
-        totalActual += parseFloat(actual) || 0;
+        const grade = s[sub.totalCol] || s[sub.actualCol] || '—';
+        if (GRADE_TO_PERCENT[grade] !== undefined) grades.push(grade);
         subjectRows += `
             <tr>
-                <td>${i + 1}</td>
-                <td>${escapeHtml(sub.name)}</td>
-                <td style="text-align:center;">${escapeHtml(String(total))}</td>
-                <td style="text-align:center; font-weight:700;">${escapeHtml(String(actual))}</td>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${escapeHtml(sub.displayName)}</td>
+                <td style="text-align:center;">Grading</td>
+                <td style="text-align:center; font-weight:700;">${escapeHtml(grade)}</td>
             </tr>
         `;
     });
 
-    const pct = s['FS Percentage'] || (totalMax > 0 ? ((totalActual / totalMax) * 100).toFixed(2) : '0.00');
-    const grade = s['FS Grade'] || getGradeFromPercentage(parseFloat(pct));
-    const result = s['FS Result'] || calculateResult(totalActual, totalMax);
+    const pct = s['FS Percentage'] ? parseFloat(s['FS Percentage']) : calculatePercentageFromGrades(grades);
+    const grade = s['FS Grade'] || (grades.length ? getGradeFromPercentage(pct) : 'N/A');
+    const result = s['FS Result'] || calculateResultFromGrades(grades);
     const reopen = formatDateForPrint(s['FS Reopen']);
     const resultClass = result === 'Pass' ? 'result-pass' : result === 'Fail' ? 'result-fail' : 'result-pending';
 
@@ -2756,39 +2790,23 @@ function renderFSSection(s) {
                 </button>
             </div>
             <div class="stats-card">
-                <div class="stats-item"><span class="stats-label">📊 FS Percentage</span><span class="stats-value">${escapeHtml(String(pct))}</span><span class="stats-unit">%</span></div>
+                <div class="stats-item"><span class="stats-label">📊 FS Percentage</span><span class="stats-value">${pct.toFixed(2)}</span><span class="stats-unit">%</span></div>
                 <div class="stats-item"><span class="stats-label">🏅 FS Grade</span><span class="grade-pill">${escapeHtml(String(grade))}</span></div>
                 <div class="stats-item"><span class="stats-label">✅ FS Result</span><span class="result-badge ${resultClass}">${escapeHtml(String(result))}</span></div>
-                <div class="stats-item"><span class="stats-label">📅 Reopen</span><span class="stats-value" style="font-size:1rem;">${escapeHtml(String(reopen))}</span></div>
+                <div class="stats-item"><span class="stats-label">📅 Reopen</span><span class="stats-value" style="font-size:1rem;">${escapeHtml(String(reopen || '—'))}</span></div>
             </div>
             <div class="table-wrapper-inner">
                 <table class="marks-table">
                     <thead>
                         <tr><th scope="col">#</th><th scope="col">Subject</th><th scope="col">Total</th><th scope="col">Actual</th></tr>
                     </thead>
-                    <tbody>
-                        ${subjectRows}
-                        <tr class="total-row">
-                            <td colspan="2"><strong>Total</strong></td>
-                            <td style="text-align:center;">${totalMax}</td>
-                            <td style="text-align:center;">${totalActual}</td>
-                        </tr>
-                    </tbody>
+                    <tbody>${subjectRows}</tbody>
                 </table>
             </div>
             <div class="white-grid" style="margin-top:1rem;">
-                <div class="grid-cell">
-                    <div class="grid-label">Special Progress</div>
-                    <div class="grid-value">${escapeHtml(s['FS Special Progress'] || '—')}</div>
-                </div>
-                <div class="grid-cell">
-                    <div class="grid-label">Good</div>
-                    <div class="grid-value">${escapeHtml(s['FS Good'] || '—')}</div>
-                </div>
-                <div class="grid-cell">
-                    <div class="grid-label">Remarks</div>
-                    <div class="grid-value">${escapeHtml(s['FS Remarks'] || '—')}</div>
-                </div>
+                <div class="grid-cell"><div class="grid-label">Special Progress</div><div class="grid-value">${escapeHtml(s['FS Special Progress'] || '—')}</div></div>
+                <div class="grid-cell"><div class="grid-label">Good</div><div class="grid-value">${escapeHtml(s['FS Good'] || '—')}</div></div>
+                <div class="grid-cell"><div class="grid-label">Remarks</div><div class="grid-value">${escapeHtml(s['FS Remarks'] || '—')}</div></div>
             </div>
         </div>
     `;
@@ -2796,27 +2814,26 @@ function renderFSSection(s) {
 
 function renderSSSection(s) {
     const section = document.getElementById('content-ss');
-    let totalActual = 0, totalMax = 0;
+    if (!section) return;
 
     let subjectRows = '';
+    const grades = [];
     SUBJECTS.forEach((sub, i) => {
-        const total = s[`SS ${sub.shortName} Total Marks`] || sub.total;
-        const actual = s[`SS ${sub.shortName} Actual Marks`] || 0;
-        totalMax += parseFloat(total) || 0;
-        totalActual += parseFloat(actual) || 0;
+        const grade = s[sub.ssTotalCol] || s[sub.ssActualCol] || '—';
+        if (GRADE_TO_PERCENT[grade] !== undefined) grades.push(grade);
         subjectRows += `
             <tr>
-                <td>${i + 1}</td>
-                <td>${escapeHtml(sub.name)}</td>
-                <td style="text-align:center;">${escapeHtml(String(total))}</td>
-                <td style="text-align:center; font-weight:700;">${escapeHtml(String(actual))}</td>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${escapeHtml(sub.displayName)}</td>
+                <td style="text-align:center;">Grading</td>
+                <td style="text-align:center; font-weight:700;">${escapeHtml(grade)}</td>
             </tr>
         `;
     });
 
-    const pct = s['SS Percentage'] || (totalMax > 0 ? ((totalActual / totalMax) * 100).toFixed(2) : '0.00');
-    const grade = s['SS Grade'] || getGradeFromPercentage(parseFloat(pct));
-    const result = s['SS Result'] || calculateResult(totalActual, totalMax);
+    const pct = s['SS Percentage'] ? parseFloat(s['SS Percentage']) : calculatePercentageFromGrades(grades);
+    const grade = s['SS Grade'] || (grades.length ? getGradeFromPercentage(pct) : 'N/A');
+    const result = s['SS Result'] || calculateResultFromGrades(grades);
     const reopen = formatDateForPrint(s['SS Reopen']);
     const resultClass = result === 'Pass' ? 'result-pass' : result === 'Fail' ? 'result-fail' : 'result-pending';
 
@@ -2828,39 +2845,23 @@ function renderSSSection(s) {
                 </button>
             </div>
             <div class="stats-card">
-                <div class="stats-item"><span class="stats-label">📊 SS Percentage</span><span class="stats-value">${escapeHtml(String(pct))}</span><span class="stats-unit">%</span></div>
+                <div class="stats-item"><span class="stats-label">📊 SS Percentage</span><span class="stats-value">${pct.toFixed(2)}</span><span class="stats-unit">%</span></div>
                 <div class="stats-item"><span class="stats-label">🏅 SS Grade</span><span class="grade-pill">${escapeHtml(String(grade))}</span></div>
                 <div class="stats-item"><span class="stats-label">✅ SS Result</span><span class="result-badge ${resultClass}">${escapeHtml(String(result))}</span></div>
-                <div class="stats-item"><span class="stats-label">📅 Reopen</span><span class="stats-value" style="font-size:1rem;">${escapeHtml(String(reopen))}</span></div>
+                <div class="stats-item"><span class="stats-label">📅 Reopen</span><span class="stats-value" style="font-size:1rem;">${escapeHtml(String(reopen || '—'))}</span></div>
             </div>
             <div class="table-wrapper-inner">
                 <table class="marks-table">
                     <thead>
                         <tr><th scope="col">#</th><th scope="col">Subject</th><th scope="col">Total</th><th scope="col">Actual</th></tr>
                     </thead>
-                    <tbody>
-                        ${subjectRows}
-                        <tr class="total-row">
-                            <td colspan="2"><strong>Total</strong></td>
-                            <td style="text-align:center;">${totalMax}</td>
-                            <td style="text-align:center;">${totalActual}</td>
-                        </tr>
-                    </tbody>
+                    <tbody>${subjectRows}</tbody>
                 </table>
             </div>
             <div class="white-grid" style="margin-top:1rem;">
-                <div class="grid-cell">
-                    <div class="grid-label">Special Progress</div>
-                    <div class="grid-value">${escapeHtml(s['SS Special Progress'] || '—')}</div>
-                </div>
-                <div class="grid-cell">
-                    <div class="grid-label">Good</div>
-                    <div class="grid-value">${escapeHtml(s['SS Good'] || '—')}</div>
-                </div>
-                <div class="grid-cell">
-                    <div class="grid-label">Remarks</div>
-                    <div class="grid-value">${escapeHtml(s['SS Remarks'] || '—')}</div>
-                </div>
+                <div class="grid-cell"><div class="grid-label">Special Progress</div><div class="grid-value">${escapeHtml(s['SS Special Progress'] || '—')}</div></div>
+                <div class="grid-cell"><div class="grid-label">Good</div><div class="grid-value">${escapeHtml(s['SS Good'] || '—')}</div></div>
+                <div class="grid-cell"><div class="grid-label">Remarks</div><div class="grid-value">${escapeHtml(s['SS Remarks'] || '—')}</div></div>
             </div>
         </div>
     `;
@@ -2868,6 +2869,7 @@ function renderSSSection(s) {
 
 function renderAttendanceSection(s) {
     const section = document.getElementById('content-attendance');
+    if (!section) return;
     const wd = MONTHS_SHORT.map(m => formatDisplayValue(s[`WD ${m}`] || s[`WD ${getFullMonthName(m)}`]));
     const pd = MONTHS_SHORT.map(m => formatDisplayValue(s[`PD ${m}`] || s[`PD ${getFullMonthName(m)}`]));
     const cs = MONTHS_SHORT.map(m => formatDisplayValue(s[`CS ${m}`] || s[`CS ${getFullMonthName(m)}`]));
@@ -2895,18 +2897,9 @@ function renderAttendanceSection(s) {
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="row-label">📆 Working Days</td>
-                            ${wd.map(v => `<td>${escapeHtml(v)}</td>`).join('')}
-                        </tr>
-                        <tr>
-                            <td class="row-label">✅ Present Days</td>
-                            ${pd.map(v => `<td>${escapeHtml(v)}</td>`).join('')}
-                        </tr>
-                        <tr>
-                            <td class="row-label">✍️ Class T. Sign</td>
-                            ${cs.map(v => `<td>${escapeHtml(v)}</td>`).join('')}
-                        </tr>
+                        <tr><td class="row-label">📆 Working Days</td>${wd.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>
+                        <tr><td class="row-label">✅ Present Days</td>${pd.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>
+                        <tr><td class="row-label">✍️ Class T. Sign</td>${cs.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>
                         <tr>
                             <td class="row-label">👨‍🏫 Gr. Sign</td>
                             <td colspan="3">${escapeHtml(gs[0])}</td>
@@ -2986,7 +2979,6 @@ function buildProfileEditForm(r) {
                     <label for="e_Std">📚 Std</label>
                     <select id="e_Std">
                         <option value="3rd Std" ${r['Std'] === '3rd Std' ? 'selected' : ''}>3rd Std</option>
-                        <option value="3rd Std" ${r['Std'] === '3rd Std' ? 'selected' : ''}>3rd Std</option>
                     </select>
                 </div>
 
@@ -3039,24 +3031,29 @@ function buildProfileEditForm(r) {
 }
 
 // ================================================================
-// SEMESTER EDIT FORM
+// SEMESTER EDIT FORM (GRADE DROPDOWNS)
 // ================================================================
+function buildGradeSelect(selectId, selectedGrade) {
+    let opts = `<option value="">— Select —</option>`;
+    GRADE_OPTIONS.forEach(g => {
+        opts += `<option value="${g}"${selectedGrade === g ? ' selected' : ''}>${g}</option>`;
+    });
+    return `<select id="${selectId}" class="grade-select">${opts}</select>`;
+}
+
 function buildSemesterEditForm(r, prefix, label) {
+    const isFS = prefix === 'FS';
     let subjectRows = '';
     SUBJECTS.forEach((sub, i) => {
-        const total = r[`${prefix} ${sub.shortName} Total Marks`] || sub.total;
-        const actual = r[`${prefix} ${sub.shortName} Actual Marks`] || 0;
+        const totalCol = isFS ? sub.totalCol : sub.ssTotalCol;
+        const actualCol = isFS ? sub.actualCol : sub.ssActualCol;
+        const saved = r[totalCol] || r[actualCol] || '';
         subjectRows += `
             <tr>
                 <td style="text-align:center;">${i + 1}</td>
-                <td style="font-weight:600;">${escapeHtml(sub.name)}</td>
-                <td style="text-align:center;">${escapeHtml(String(total))}</td>
-                <td style="text-align:center;">
-                    <input type="number" id="e_${prefix}_${sub.shortName}"
-                           value="${escapeHtml(String(actual))}"
-                           min="0" max="${sub.total}" step="0.5"
-                           style="width:100px;padding:6px;border-radius:10px;border:2px solid var(--input-border);background:var(--input-bg);color:var(--text-main);font-weight:700;font-family:inherit;">
-                </td>
+                <td style="font-weight:600;">${escapeHtml(sub.displayName)}</td>
+                <td style="text-align:center;">Grading</td>
+                <td style="text-align:center;">${buildGradeSelect(`e_${prefix}_grade_${i}`, saved)}</td>
             </tr>
         `;
     });
@@ -3068,7 +3065,7 @@ function buildSemesterEditForm(r, prefix, label) {
             <div class="table-wrapper-inner" style="margin-bottom:1rem;">
                 <table class="marks-table">
                     <thead>
-                        <tr><th scope="col" style="width:40px;">#</th><th scope="col">Subject</th><th scope="col" style="width:80px;">Total</th><th scope="col" style="width:120px;">Actual Marks</th></tr>
+                        <tr><th scope="col" style="width:40px;">#</th><th scope="col">Subject</th><th scope="col" style="width:80px;">Total</th><th scope="col" style="width:140px;">Actual</th></tr>
                     </thead>
                     <tbody>${subjectRows}</tbody>
                 </table>
@@ -3132,47 +3129,20 @@ function buildAttendanceEditForm(r) {
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td class="row-label">📆 Working Days</td>
-                            ${rowInputs('WD', 'number')}
-                        </tr>
-                        <tr>
-                            <td class="row-label">✅ Present Days</td>
-                            ${rowInputs('PD', 'number')}
-                        </tr>
-                        <tr>
-                            <td class="row-label">✍️ Class T. Sign</td>
-                            ${rowInputs('CS', 'text')}
-                        </tr>
+                        <tr><td class="row-label">📆 Working Days</td>${rowInputs('WD', 'number')}</tr>
+                        <tr><td class="row-label">✅ Present Days</td>${rowInputs('PD', 'number')}</tr>
+                        <tr><td class="row-label">✍️ Class T. Sign</td>${rowInputs('CS', 'text')}</tr>
                     </tbody>
                 </table>
             </div>
 
             <div class="form-grid">
-                <div class="field-group">
-                    <label for="e_Gr_Sign_1">👨‍🏫 Gr. Sign 1 (Term 1)</label>
-                    <input type="text" id="e_Gr_Sign_1" value="${escapeHtml(r['Gr. Sign 1'] || '')}">
-                </div>
-                <div class="field-group">
-                    <label for="e_Gr_Sign_2">👨‍🏫 Gr. Sign 2 (Term 2)</label>
-                    <input type="text" id="e_Gr_Sign_2" value="${escapeHtml(r['Gr. Sign 2'] || '')}">
-                </div>
-                <div class="field-group">
-                    <label for="e_Gr_Sign_3">👨‍🏫 Gr. Sign 3 (Term 3)</label>
-                    <input type="text" id="e_Gr_Sign_3" value="${escapeHtml(r['Gr. Sign 3'] || '')}">
-                </div>
-                <div class="field-group">
-                    <label for="e_HM_1">🏫 H.M 1 (Term 1)</label>
-                    <input type="text" id="e_HM_1" value="${escapeHtml(r['H.M 1'] || '')}">
-                </div>
-                <div class="field-group">
-                    <label for="e_HM_2">🏫 H.M 2 (Term 2)</label>
-                    <input type="text" id="e_HM_2" value="${escapeHtml(r['H.M 2'] || '')}">
-                </div>
-                <div class="field-group">
-                    <label for="e_HM_3">🏫 H.M 3 (Term 3)</label>
-                    <input type="text" id="e_HM_3" value="${escapeHtml(r['H.M 3'] || '')}">
-                </div>
+                <div class="field-group"><label for="e_Gr_Sign_1">👨‍🏫 Gr. Sign 1 (Term 1)</label><input type="text" id="e_Gr_Sign_1" value="${escapeHtml(r['Gr. Sign 1'] || '')}"></div>
+                <div class="field-group"><label for="e_Gr_Sign_2">👨‍🏫 Gr. Sign 2 (Term 2)</label><input type="text" id="e_Gr_Sign_2" value="${escapeHtml(r['Gr. Sign 2'] || '')}"></div>
+                <div class="field-group"><label for="e_Gr_Sign_3">👨‍🏫 Gr. Sign 3 (Term 3)</label><input type="text" id="e_Gr_Sign_3" value="${escapeHtml(r['Gr. Sign 3'] || '')}"></div>
+                <div class="field-group"><label for="e_HM_1">🏫 H.M 1 (Term 1)</label><input type="text" id="e_HM_1" value="${escapeHtml(r['H.M 1'] || '')}"></div>
+                <div class="field-group"><label for="e_HM_2">🏫 H.M 2 (Term 2)</label><input type="text" id="e_HM_2" value="${escapeHtml(r['H.M 2'] || '')}"></div>
+                <div class="field-group"><label for="e_HM_3">🏫 H.M 3 (Term 3)</label><input type="text" id="e_HM_3" value="${escapeHtml(r['H.M 3'] || '')}"></div>
             </div>
 
             <div id="editSectionMessage" class="status-message"></div>
@@ -3217,11 +3187,9 @@ async function submitProfileUpdate() {
             if (el) fd.append(key, el.value);
         });
 
-        // Birth Date → DD/MM/YYYY
-       const bd = document.getElementById('e_Birth_Date')?.value || '';
-fd.append('Birth Date', bd);   // ⬅️ raw value, no reformatting
+        const bd = document.getElementById('e_Birth_Date')?.value || '';
+        fd.append('Birth Date', bd);
 
-        // Preserve all untouched fields
         appendPreservedFields(fd, currentViewRecord, Object.keys(fieldIdMap).concat(['Birth Date']));
 
         const res = await fetch(CONFIG.SCRIPT_URL, {
@@ -3259,6 +3227,7 @@ async function submitSemesterUpdate(prefix) {
     btn.innerHTML = '<span class="spinner"></span> Updating...';
 
     try {
+        const isFS = prefix === 'FS';
         const fd = new URLSearchParams();
         fd.append('action', 'update');
         fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
@@ -3267,24 +3236,29 @@ async function submitSemesterUpdate(prefix) {
 
         appendPreservedFields(fd, currentViewRecord, []);
 
-        let totalActual = 0, totalMax = 0;
-        SUBJECTS.forEach(sub => {
-            const val = document.getElementById(`e_${prefix}_${sub.shortName}`)?.value || 0;
-            fd.set(`${prefix} ${sub.name}`, sub.name);
-            fd.set(`${prefix} ${sub.shortName} Total Marks`, sub.total);
-            fd.set(`${prefix} ${sub.shortName} Actual Marks`, val);
-            totalActual += parseFloat(val) || 0;
-            totalMax += sub.total;
+        const grades = [];
+        SUBJECTS.forEach((sub, i) => {
+            const selectEl = document.getElementById(`e_${prefix}_grade_${i}`);
+            const grade = selectEl ? selectEl.value.trim() : '';
+            if (GRADE_TO_PERCENT[grade] !== undefined) grades.push(grade);
+
+            const subjectCol = isFS ? sub.subjectCol : sub.ssSubjectCol;
+            const totalCol = isFS ? sub.totalCol : sub.ssTotalCol;
+            const actualCol = isFS ? sub.actualCol : sub.ssActualCol;
+
+            fd.set(subjectCol, sub.displayName);
+            fd.set(totalCol, grade);
+            fd.set(actualCol, grade);
         });
 
-        const pct = totalMax > 0 ? ((totalActual / totalMax) * 100).toFixed(2) : '0.00';
-        const grade = getGradeFromPercentage(parseFloat(pct));
-        const result = calculateResult(totalActual, totalMax);
+        const pct = calculatePercentageFromGrades(grades);
+        const overallGrade = grades.length ? getGradeFromPercentage(pct) : '';
+        const result = calculateResultFromGrades(grades);
 
-        fd.set(`${prefix} Total Marks`, totalMax);
-        fd.set(`${prefix} Actual Marks`, totalActual);
-        fd.set(`${prefix} Percentage`, pct);
-        fd.set(`${prefix} Grade`, grade);
+        fd.set(`${prefix} Total Marks`, grades.length ? String(grades.length) : '');
+        fd.set(`${prefix} Actual Marks`, overallGrade);
+        fd.set(`${prefix} Percentage`, pct.toFixed(2));
+        fd.set(`${prefix} Grade`, overallGrade);
         fd.set(`${prefix} Result`, result);
         fd.set(`${prefix} Special Progress`, document.getElementById(`e_${prefix}_Special_Progress`)?.value || '');
         fd.set(`${prefix} Good`, document.getElementById(`e_${prefix}_Good`)?.value || '');
@@ -3455,7 +3429,7 @@ function renderStudentList(search = '') {
             ? `<span class="std-badge" style="background:rgba(239,68,68,0.15);color:#dc2626;border-color:rgba(239,68,68,0.4);">
                    <i class="fas fa-lock" aria-hidden="true"></i> Already Added
                </span>`
-            : `<span class="std-badge">${escapeHtml(item.std || '8th Std')}</span>`;
+            : `<span class="std-badge">${escapeHtml(item.std || '3rd Std')}</span>`;
 
         html += `
             <div class="student-item${dupClass}"
@@ -3519,104 +3493,80 @@ function autoFillFromAdmission(s) {
 }
 
 // ================================================================
-// FS/SS TABLES (FORM)
+// FS/SS GRADE TABLES (ADD FORM)
 // ================================================================
-function buildTable(tbodyId, inputsArray, isFS) {
+function buildGradeTable(tbodyId, isFS) {
     const tbody = document.getElementById(tbodyId);
     if (!tbody) return;
-    tbody.innerHTML = '';
-    inputsArray.length = 0;
 
-    // ✅ Build as string first
     let html = '';
     SUBJECTS.forEach((sub, idx) => {
+        const selectId = isFS ? `fsGrade_${idx}` : `ssGrade_${idx}`;
         html += `
             <tr>
-                <td>${idx + 1}</td>
-                <td>${escapeHtml(sub.name)}</td>
-                <td>${sub.total}</td>
-                <td><input type="number" min="0" max="${sub.total}" value="0" step="0.5" data-idx="${idx}" data-fs="${isFS}"></td>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td>${escapeHtml(sub.displayName)}</td>
+                <td style="text-align:center;">Grading</td>
+                <td>${buildGradeSelect(selectId, '')}</td>
             </tr>
         `;
     });
     tbody.innerHTML = html;
 
-    // Collect inputs + wire events
-    tbody.querySelectorAll('input[type="number"]').forEach(input => {
-        input.addEventListener('input', () => {
-            updateTotal(isFS);
-            updatePercentageAndGrade(isFS);
-        });
-        inputsArray.push(input);
+    SUBJECTS.forEach((_, idx) => {
+        const el = document.getElementById(isFS ? `fsGrade_${idx}` : `ssGrade_${idx}`);
+        if (el) el.addEventListener('change', () => updateGradeSummary(isFS));
     });
 
-    updateTotal(isFS);
-    updatePercentageAndGrade(isFS);
+    updateGradeSummary(isFS);
 }
 
-function updateTotal(isFS) {
-    let totalActual = 0, totalMax = 0;
-    const inputs = isFS ? fsInputs : ssInputs;
-    SUBJECTS.forEach((sub, idx) => {
-        let val = parseFloat(inputs[idx]?.value) || 0;
-        if (val > sub.total) { inputs[idx].value = sub.total; val = sub.total; }
-        if (val < 0) { inputs[idx].value = 0; val = 0; }
-        totalActual += val;
-        totalMax += sub.total;
+function collectGradeValues(isFS) {
+    return SUBJECTS.map((_, idx) => {
+        const el = document.getElementById(isFS ? `fsGrade_${idx}` : `ssGrade_${idx}`);
+        return el ? el.value.trim() : '';
     });
+}
+
+function updateGradeSummary(isFS) {
+    const grades = collectGradeValues(isFS);
+    const filled = grades.filter(g => GRADE_TO_PERCENT[g] !== undefined);
+    const pct = calculatePercentageFromGrades(grades);
+    const result = calculateResultFromGrades(grades);
+    const overallGrade = filled.length ? getGradeFromPercentage(pct) : 'N/A';
+
     if (isFS) {
-        $('fsActualTotalCell').innerText = totalActual;
-        $('fsTotalMarksCell').innerText = totalMax;
+        if ($('fsPercentageValue')) $('fsPercentageValue').textContent = pct.toFixed(2);
+        if ($('fsGradeValue')) $('fsGradeValue').textContent = overallGrade;
+        const pill = $('fsResultPill');
+        if (pill) {
+            pill.textContent = result;
+            pill.style.background = result === 'Pass' ? 'rgba(16,185,129,0.15)' : result === 'Fail' ? 'rgba(239,68,68,0.15)' : 'var(--accent-soft)';
+            pill.style.color = result === 'Pass' ? '#059669' : result === 'Fail' ? '#dc2626' : 'var(--accent)';
+        }
+        if ($('fsGradeSummaryCell')) $('fsGradeSummaryCell').textContent = filled.length ? `${filled.length} graded` : '—';
+        if ($('fsPercentageCell')) $('fsPercentageCell').textContent = pct.toFixed(2) + '%';
     } else {
-        $('ssActualTotalCell').innerText = totalActual;
-        $('ssTotalMarksCell').innerText = totalMax;
-    }
-    updateResultPill(isFS, totalActual, totalMax);
-}
-
-function updateResultPill(isFS, actual, total) {
-    const pillId = isFS ? 'fsResultPill' : 'ssResultPill';
-    const pill = $(pillId);
-    if (!pill) return;
-    if (total === 0) {
-        pill.textContent = 'Pending';
-        pill.style.background = 'var(--accent-soft)';
-        pill.style.color = 'var(--accent)';
-        return;
-    }
-    const pct = (actual / total) * 100;
-    const isPass = pct >= 35;
-    pill.textContent = isPass ? '✅ Pass' : '❌ Fail';
-    pill.style.background = isPass ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
-    pill.style.color = isPass ? '#059669' : '#dc2626';
-}
-
-function updatePercentageAndGrade(isFS) {
-    const inputs = isFS ? fsInputs : ssInputs;
-    let totalActual = 0, totalMax = 0;
-    SUBJECTS.forEach((sub, idx) => {
-        totalMax += sub.total;
-        totalActual += parseFloat(inputs[idx]?.value) || 0;
-    });
-    const pct = totalMax > 0 ? ((totalActual / totalMax) * 100).toFixed(2) : '0.00';
-    const grade = getGradeFromPercentage(parseFloat(pct));
-    if (isFS) {
-        $('fsPercentageValue').innerText = pct;
-        $('fsGradeValue').innerText = grade;
-    } else {
-        $('ssPercentageValue').innerText = pct;
-        $('ssGradeValue').innerText = grade;
+        if ($('ssPercentageValue')) $('ssPercentageValue').textContent = pct.toFixed(2);
+        if ($('ssGradeValue')) $('ssGradeValue').textContent = overallGrade;
+        const pill = $('ssResultPill');
+        if (pill) {
+            pill.textContent = result;
+            pill.style.background = result === 'Pass' ? 'rgba(16,185,129,0.15)' : result === 'Fail' ? 'rgba(239,68,68,0.15)' : 'var(--accent-soft)';
+            pill.style.color = result === 'Pass' ? '#059669' : result === 'Fail' ? '#dc2626' : 'var(--accent)';
+        }
+        if ($('ssGradeSummaryCell')) $('ssGradeSummaryCell').textContent = filled.length ? `${filled.length} graded` : '—';
+        if ($('ssPercentageCell')) $('ssPercentageCell').textContent = pct.toFixed(2) + '%';
     }
 }
 
 // ================================================================
-// ATTENDANCE TABLE (FORM)
+// ATTENDANCE TABLE (ADD FORM)
 // ================================================================
 function buildAttendanceTable() {
     const tbody = $('attendanceTbody');
     if (!tbody) return;
 
-    // ✅ Build all rows as a single string
     let html = '';
     html += `<tr><td class="row-label">📆 Working Days</td>` +
         MONTHS_LIST.map(m => `<td><input type="number" id="WD_${m}" min="0" max="31" placeholder="0"></td>`).join('') + `</tr>`;
@@ -3684,7 +3634,7 @@ function saveNoteModal() {
 }
 
 // ================================================================
-// SUBMIT FORM (Add new record)
+// SUBMIT FORM (INSERT NEW RECORD)
 // ================================================================
 async function submitForm() {
     const submitBtn = $('submitFormBtn');
@@ -3715,6 +3665,7 @@ async function submitForm() {
     fd.append('spreadsheetId', CONFIG.SPREADSHEET_ID);
     fd.append('sheetName', CONFIG.SHEET_NAME);
 
+    // Profile
     fd.append('Academic Year', $('f_Academic_Year').value || getAcademicYear());
     fd.append('Student Name', studentName);
     fd.append('G.R. No', $('f_GR_No').value);
@@ -3731,51 +3682,10 @@ async function submitForm() {
     fd.append('Weight', $('f_Weight').value);
     fd.append('Height', $('f_Height').value);
 
-    // FS
-    let fsTotal = 0, fsActual = 0;
-    SUBJECTS.forEach((sub, idx) => {
-        fd.append(`FS ${sub.name}`, sub.name);
-        fd.append(`FS ${sub.shortName} Total Marks`, sub.total);
-        const v = fsInputs[idx]?.value || 0;
-        fd.append(`FS ${sub.shortName} Actual Marks`, v);
-        fsTotal += sub.total;
-        fsActual += parseFloat(v) || 0;
-    });
-    const fsPct = fsTotal > 0 ? ((fsActual / fsTotal) * 100).toFixed(2) : '0.00';
-    const fsGrade = getGradeFromPercentage(parseFloat(fsPct));
-    const fsResult = calculateResult(fsActual, fsTotal);
-    fd.append('FS Total Marks', fsTotal);
-    fd.append('FS Actual Marks', fsActual);
-    fd.append('FS Percentage', fsPct);
-    fd.append('FS Grade', fsGrade);
-    fd.append('FS Result', fsResult);
-    fd.append('FS Special Progress', fsSpecialProgress);
-    fd.append('FS Good', fsGood);
-    fd.append('FS Remarks', fsRemarks);
-    fd.append('FS Reopen', formatToDDMMYYYY($('FSReopenDate').value));
-
-    // SS
-    let ssTotal = 0, ssActual = 0;
-    SUBJECTS.forEach((sub, idx) => {
-        fd.append(`SS ${sub.name}`, sub.name);
-        fd.append(`SS ${sub.shortName} Total Marks`, sub.total);
-        const v = ssInputs[idx]?.value || 0;
-        fd.append(`SS ${sub.shortName} Actual Marks`, v);
-        ssTotal += sub.total;
-        ssActual += parseFloat(v) || 0;
-    });
-    const ssPct = ssTotal > 0 ? ((ssActual / ssTotal) * 100).toFixed(2) : '0.00';
-    const ssGrade = getGradeFromPercentage(parseFloat(ssPct));
-    const ssResult = calculateResult(ssActual, ssTotal);
-    fd.append('SS Total Marks', ssTotal);
-    fd.append('SS Actual Marks', ssActual);
-    fd.append('SS Percentage', ssPct);
-    fd.append('SS Grade', ssGrade);
-    fd.append('SS Result', ssResult);
-    fd.append('SS Special Progress', ssSpecialProgress);
-    fd.append('SS Good', ssGood);
-    fd.append('SS Remarks', ssRemarks);
-    fd.append('SS Reopen', formatToDDMMYYYY($('SSReopenDate').value));
+    // FS — grade-based
+    appendSemesterGradePayload(fd, 'FS');
+    // SS — grade-based
+    appendSemesterGradePayload(fd, 'SS');
 
     // Attendance
     MONTHS_LIST.forEach(m => {
@@ -3789,6 +3699,16 @@ async function submitForm() {
     fd.append('H.M 1', $('HM_1')?.value || '');
     fd.append('H.M 2', $('HM_2')?.value || '');
     fd.append('H.M 3', $('HM_3')?.value || '');
+
+    // Notes & reopen
+    fd.append('FS Special Progress', fsSpecialProgress);
+    fd.append('FS Good', fsGood);
+    fd.append('FS Remarks', fsRemarks);
+    fd.append('FS Reopen', formatToDDMMYYYY($('FSReopenDate').value));
+    fd.append('SS Special Progress', ssSpecialProgress);
+    fd.append('SS Good', ssGood);
+    fd.append('SS Remarks', ssRemarks);
+    fd.append('SS Reopen', formatToDDMMYYYY($('SSReopenDate').value));
 
     try {
         const response = await fetch(CONFIG.SCRIPT_URL, {
@@ -3820,6 +3740,33 @@ async function submitForm() {
     }
 }
 
+function appendSemesterGradePayload(fd, prefix) {
+    const isFS = prefix === 'FS';
+    const grades = collectGradeValues(isFS);
+    const filled = grades.filter(g => GRADE_TO_PERCENT[g] !== undefined);
+
+    SUBJECTS.forEach((sub, i) => {
+        const grade = grades[i] || '';
+        const subjectCol = isFS ? sub.subjectCol : sub.ssSubjectCol;
+        const totalCol = isFS ? sub.totalCol : sub.ssTotalCol;
+        const actualCol = isFS ? sub.actualCol : sub.ssActualCol;
+
+        fd.append(subjectCol, sub.displayName);   // e.g. "FS English" = "English"
+        fd.append(totalCol, grade);               // e.g. "FS Eng Total Marks" = "A1"
+        fd.append(actualCol, grade);              // e.g. "FS Eng Actual Marks" = "A1"
+    });
+
+    const pct = calculatePercentageFromGrades(grades);
+    const overallGrade = filled.length ? getGradeFromPercentage(pct) : '';
+    const result = calculateResultFromGrades(grades);
+
+    fd.append(`${prefix} Total Marks`, filled.length ? String(filled.length) : '');
+    fd.append(`${prefix} Actual Marks`, overallGrade);
+    fd.append(`${prefix} Percentage`, pct.toFixed(2));
+    fd.append(`${prefix} Grade`, overallGrade);
+    fd.append(`${prefix} Result`, result);
+}
+
 function resetAllForms() {
     $('f_Student_Name').value = '';
     $('f_Academic_Year').value = getAcademicYear();
@@ -3838,14 +3785,18 @@ function resetAllForms() {
     $('f_Address').value = '';
     selectedStudent = null;
 
-    fsInputs.forEach(i => i.value = 0);
-    ssInputs.forEach(i => i.value = 0);
+    SUBJECTS.forEach((_, idx) => {
+        const fs = document.getElementById(`fsGrade_${idx}`);
+        const ss = document.getElementById(`ssGrade_${idx}`);
+        if (fs) fs.value = '';
+        if (ss) ss.value = '';
+    });
     fsSpecialProgress = ''; fsGood = ''; fsRemarks = '';
     ssSpecialProgress = ''; ssGood = ''; ssRemarks = '';
     $('FSReopenDate').value = '';
     $('SSReopenDate').value = '';
-    updateTotal(true); updateTotal(false);
-    updatePercentageAndGrade(true); updatePercentageAndGrade(false);
+    updateGradeSummary(true);
+    updateGradeSummary(false);
 
     document.querySelectorAll('#attendanceTable input').forEach(i => i.value = '');
     hideFormMessage();
@@ -3909,32 +3860,42 @@ async function deleteRecord() {
 }
 
 // ================================================================
-// 🖨️ PRINT PROGRESS CARD
+// 🖨 PRINT PREVIEW (grade-aware)
 // ================================================================
-async function openPrintResult() {
-    if (!currentViewRecord) { showToast('❌ No record to print', 'error'); return; }
-    await preloadSchoolLogo();
-    const record = currentViewRecord;
+async function openPrintPreview() {
+    if (!currentViewRecord) {
+        showToast('❌ No record selected', 'error');
+        return;
+    }
+    const modal = $('printResultModal');
+    const body = $('printResultBody');
+    if (!modal || !body) return;
 
-    const pages = buildPrintHtml(record);
-
-    const modal = document.getElementById('printResultModal');
-    const body = document.getElementById('printResultBody');
-
-    body.innerHTML = `
-        <div id="printPreviewWrapper" style="display:flex;flex-direction:column;gap:1.5rem;align-items:center;padding:1rem 0;">
-            <div class="print-preview-page" style="width:100%;max-width:1100px;background:#fff;border-radius:12px;box-shadow:0 6px 20px -8px rgba(0,0,0,0.25);overflow:hidden;">${pages.page1}</div>
-            <div class="print-preview-page" style="width:100%;max-width:1100px;background:#fff;border-radius:12px;box-shadow:0 6px 20px -8px rgba(0,0,0,0.25);overflow:hidden;">${pages.page2}</div>
-        </div>
-    `;
-
+    body.innerHTML = `<div style="text-align:center;padding:40px;"><div class="spinner"></div><p style="margin-top:12px;color:var(--text-muted);">Preparing preview...</p></div>`;
     modal.classList.add('active');
 
-    const modalBox = modal.querySelector('.modal-box');
-    if (modalBox) {
-        modalBox.style.maxHeight = '92vh';
-        modalBox.style.overflowY = 'auto';
+    try {
+        await preloadSchoolLogo();
+        const pages = buildPrintHtml(currentViewRecord);
+        body.innerHTML = `
+            <div id="printPreviewWrapper" style="display:flex;flex-direction:column;gap:1.5rem;align-items:center;padding:1rem 0;">
+                <div class="print-preview-page" style="width:100%;max-width:1100px;background:#fff;border-radius:12px;box-shadow:0 6px 20px -8px rgba(0,0,0,0.25);overflow:hidden;">${pages.page1}</div>
+                <div class="print-preview-page" style="width:100%;max-width:1100px;background:#fff;border-radius:12px;box-shadow:0 6px 20px -8px rgba(0,0,0,0.25);overflow:hidden;">${pages.page2}</div>
+            </div>
+        `;
+        const modalBox = modal.querySelector('.modal-box');
+        if (modalBox) {
+            modalBox.style.maxHeight = '92vh';
+            modalBox.style.overflowY = 'auto';
+        }
+    } catch (err) {
+        body.innerHTML = `<div class="error-container"><span class="error-icon">⚠️</span><p class="error-title">Preview failed</p><p style="color:var(--text-light);">${escapeHtml(err.message)}</p></div>`;
     }
+}
+
+function closePrintPreview() {
+    const modal = $('printResultModal');
+    if (modal) modal.classList.remove('active');
 }
 
 function safeVal(v) {
@@ -3956,7 +3917,7 @@ function buildPrintHtml(s) {
         ['51–60','C1'],['41–50','C2'],['33–40','D'],['21–32','E1'],['≤20','E2']
     ];
 
-     const page1 = `
+    const page1 = `
         <div style="background:#FFF9E8; max-width:1100px; margin:0 auto; font-family:'Inter',Arial; border:2px solid #FACC15; border-radius:20px; overflow:hidden; box-sizing:border-box; padding:0;">
             <div style="text-align:center; padding:20px 12px 8px; background:#FFF3C9;">
                 <img src="${logoDataUrl}" alt="Logo" style="height:70px;">
@@ -4080,16 +4041,16 @@ function buildPrintHtml(s) {
         </div>
     `;
 
-
     const buildSemesterBox = (title, prefix) => {
+        const isFS = prefix === 'FS';
         let rows = '';
         SUBJECTS.forEach((sub, i) => {
-            const total = s[`${prefix} ${sub.shortName} Total Marks`] || sub.total;
-            const actual = s[`${prefix} ${sub.shortName} Actual Marks`] || 0;
+            const total = s[isFS ? sub.totalCol : sub.ssTotalCol] || '—';
+            const actual = s[isFS ? sub.actualCol : sub.ssActualCol] || '—';
             rows += `
                 <tr>
                     <td style="border:1px solid #FCD34D; text-align:center; padding:5px 2px; color:#1f2937; font-weight:700;">${i+1}</td>
-                    <td style="border:1px solid #FCD34D; padding:5px 4px; font-weight:700; color:#1f2937;">${escapeHtml(sub.name)}</td>
+                    <td style="border:1px solid #FCD34D; padding:5px 4px; font-weight:700; color:#1f2937;">${escapeHtml(sub.displayName)}</td>
                     <td style="border:1px solid #FCD34D; text-align:center; padding:5px 2px; color:#1f2937; font-weight:700;">${safeVal(total)}</td>
                     <td style="border:1px solid #FCD34D; text-align:center; padding:5px 2px; color:#1f2937; font-weight:700;">${safeVal(actual)}</td>
                     ${i === 0 ? `
@@ -4105,8 +4066,8 @@ function buildPrintHtml(s) {
                 </tr>
             `;
         });
-        const totalM = s[`${prefix} Total Marks`] || 0;
-        const actualM = s[`${prefix} Actual Marks`] || 0;
+        const totalM = s[`${prefix} Total Marks`] || '—';
+        const actualM = s[`${prefix} Actual Marks`] || '—';
         const pct = s[`${prefix} Percentage`] || '0.00';
         const grade = s[`${prefix} Grade`] || 'N/A';
         const result = s[`${prefix} Result`] || 'Pending';
@@ -4167,16 +4128,16 @@ function buildPrintHtml(s) {
                 <div style="font-size:12px; font-weight:600; color:#92400E; border-bottom:2px solid #FBBF24; display:inline-block;">STUDENT'S PROGRESS CARD - ACADEMIC PERFORMANCE</div>
             </div>
             <div style="display:flex; gap:16px; padding:12px 12px; background:#FFFDF5; flex:1 1 auto; min-height:280px; box-sizing:border-box; border-radius:0 0 12px 12px; align-items:stretch;">
-    ${buildSemesterBox('📖 FIRST SEMESTER', 'FS')}
-    ${buildSemesterBox('📚 SECOND SEMESTER', 'SS')}
-</div>
+                ${buildSemesterBox('📖 FIRST SEMESTER', 'FS')}
+                ${buildSemesterBox('📚 SECOND SEMESTER', 'SS')}
+            </div>
         </div>
     `;
 
     return { page1, page2 };
 }
 
-function printResult() {
+function printResultNow() {
     const record = currentViewRecord;
     if (!record) { showToast('❌ Nothing to print', 'error'); return; }
 
@@ -4239,197 +4200,70 @@ function printResult() {
 }
 
 // ================================================================
-// GLOBAL HELPERS
+// BOOTSTRAP
 // ================================================================
-window.handleRetry = function() { clearCache(); loadRecords(true); };
-window.handleClearCache = function() {
-    clearCache();
-    showToast('🧹 Cache cleared! Refreshing...', 'info');
-    loadRecords(true);
-};
-
-// ================================================================
-// 🔗 EXPOSE TO WINDOW (for inline onclick handlers)
-// ================================================================
-window.goToFormPage = goToFormPage;
-window.openNoteModal = openNoteModal;
-window.closeNoteModal = closeNoteModal;
-window.saveNoteModal = saveNoteModal;
-window.openEditSectionModal = openEditSectionModal;
-window.closeEditSectionModal = closeEditSectionModal;
-window.submitProfileUpdate = submitProfileUpdate;
-window.submitSemesterUpdate = submitSemesterUpdate;
-window.submitAttendanceUpdate = submitAttendanceUpdate;
-window.handleCollapse = handleCollapse;
-
-// ================================================================
-// 🚀 INIT (runs after DOM ready — script tag has defer)
-// ================================================================
-function init() {
-    if (!checkAdminAuth()) return;
-
-    // Sync theme immediately
+document.addEventListener('DOMContentLoaded', () => {
     syncThemeWithParent();
 
-    // Kick off logo preload (non-blocking)
-    preloadSchoolLogo().then(() => console.log('✅ Logo preloaded'));
+    const safeBind = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
 
-    // Initial data load
-    loadRecords();
+    safeBind('refreshBtn', () => loadRecords(true));
+    safeBind('mobileRefreshBtn', () => loadRecords(true));
+    safeBind('addResultBtn', goToAddForm);
+    safeBind('mobileAddResultBtn', goToAddForm);
+    safeBind('backToListBtn', goToListView);
+    safeBind('backFromFormBtn', goToListView);
+    safeBind('selectStudentBtn', openStudentSelector);
+    safeBind('closeStudentSelectorBtn', closeStudentSelector);
+    safeBind('cancelStudentSelectBtn', closeStudentSelector);
+    safeBind('closeEditSectionBtn', closeEditSectionModal);
+    safeBind('submitFormBtn', submitForm);
+    safeBind('printFromDetailBtn', openPrintPreview);
+    safeBind('deleteFromDetailBtn', deleteRecord);
 
-    // ============================================================
-    // ✅ DEBOUNCED search input (300ms)
-    // ============================================================
+    // Print modal buttons
+    safeBind('closePrintResultBtn', closePrintPreview);
+    safeBind('closePrintResultFooterBtn', closePrintPreview);
+    safeBind('printResultNowBtn', printResultNow);
+
+    // Search debounce
     const searchInput = $('searchInput');
     if (searchInput) {
-        searchInput.addEventListener('input', debounce((e) => {
-            renderTable(e.target.value);
-        }, 300));
+        const debounced = debounce(e => renderTable(e.target.value), 300);
+        searchInput.addEventListener('input', debounced);
     }
 
-    // Student search (debounced 200ms)
-    const studentSearchInput = $('studentSearchInput');
-    if (studentSearchInput) {
-        studentSearchInput.addEventListener('input', debounce((e) => {
-            renderStudentList(e.target.value);
-        }, 200));
-    }
-
-    // Refresh buttons
-    $('refreshBtn')?.addEventListener('click', () => { clearCache(); loadRecords(true); });
-    $('mobileRefreshBtn')?.addEventListener('click', () => { clearCache(); loadRecords(true); });
-
-    // Add Result
-    $('addResultBtn')?.addEventListener('click', goToAddForm);
-    $('mobileAddResultBtn')?.addEventListener('click', goToAddForm);
-
-    // Detail actions
-    $('backToListBtn')?.addEventListener('click', goToListView);
-    $('printFromDetailBtn')?.addEventListener('click', openPrintResult);
-    $('deleteFromDetailBtn')?.addEventListener('click', deleteRecord);
-
-    // Form back
-    $('backFromFormBtn')?.addEventListener('click', goToListView);
-
-    // Student selector
-    $('selectStudentBtn')?.addEventListener('click', openStudentSelector);
-    $('f_Student_Name')?.addEventListener('click', openStudentSelector);
-    $('closeStudentSelectorBtn')?.addEventListener('click', closeStudentSelector);
-    $('cancelStudentSelectBtn')?.addEventListener('click', closeStudentSelector);
-
-    // Submit form
-    $('submitFormBtn')?.addEventListener('click', submitForm);
-
-    // Tel validation (lightweight, no debounce needed)
-    $('f_Tel_No')?.addEventListener('input', function() {
-        this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
-        if (this.value.length === 1 && !/[6-9]/.test(this.value)) this.value = '';
-    });
-
-    // Sort dropdowns (sync both)
+    // Sort
+    const applySort = (val) => { sortMode = val; renderTable(searchInput?.value || ''); };
     const sortSelect = $('sortSelect');
-    const mobileSortSelect = $('mobileSortSelect');
-    if (sortSelect) {
-        sortSelect.addEventListener('change', (e) => {
-            sortMode = e.target.value;
-            if (mobileSortSelect) mobileSortSelect.value = sortMode;
-            renderTable(searchInput?.value || '');
-        });
-    }
-    if (mobileSortSelect) {
-        mobileSortSelect.addEventListener('change', (e) => {
-            sortMode = e.target.value;
-            if (sortSelect) sortSelect.value = sortMode;
-            renderTable(searchInput?.value || '');
-        });
-    }
+    if (sortSelect) sortSelect.addEventListener('change', e => applySort(e.target.value));
+    const mobileSort = $('mobileSortSelect');
+    if (mobileSort) mobileSort.addEventListener('change', e => applySort(e.target.value));
 
-    // Form tabs
+    // Tab buttons
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            goToFormPage(parseInt(btn.getAttribute('data-form-page'), 10));
+            const n = parseInt(btn.getAttribute('data-form-page'), 10);
+            if (!isNaN(n)) goToFormPage(n);
         });
     });
 
-    // Print modal close buttons
-    $('closePrintResultBtn')?.addEventListener('click', () => $('printResultModal').classList.remove('active'));
-    $('closePrintResultFooterBtn')?.addEventListener('click', () => $('printResultModal').classList.remove('active'));
-    $('printResultNowBtn')?.addEventListener('click', printResult);
-
-    // Confirm modal close
-    $('closeConfirmModalBtn')?.addEventListener('click', () => $('confirmModal').classList.remove('active'));
-    $('confirmCancelBtn')?.addEventListener('click', () => $('confirmModal').classList.remove('active'));
-
-    // Edit section modal close
-    $('closeEditSectionBtn')?.addEventListener('click', closeEditSectionModal);
-
-    // Modal backdrop click-to-close
-    document.querySelectorAll('.modal-overlay').forEach(el => {
-        el.addEventListener('click', function(e) {
-            if (e.target === this) this.classList.remove('active');
-        });
-    });
-
-    // Min dates
-    const today = new Date().toISOString().split('T')[0];
-    if ($('FSReopenDate')) $('FSReopenDate').min = today;
-    if ($('SSReopenDate')) $('SSReopenDate').min = today;
-    if ($('f_Birth_Date')) $('f_Birth_Date').max = today;
+    // Student search inside modal
+    const sSearch = $('studentSearchInput');
+    if (sSearch) {
+        const d = debounce(e => renderStudentList(e.target.value), 200);
+        sSearch.addEventListener('input', d);
+    }
 
     // Build form tables
-    buildTable('fsTbody', fsInputs, true);
-    buildTable('ssTbody', ssInputs, false);
+    buildGradeTable('fsTbody', true);
+    buildGradeTable('ssTbody', false);
     buildAttendanceTable();
 
-    // Academic year default
-    if ($('f_Academic_Year')) $('f_Academic_Year').value = getAcademicYear();
-
-    // ============================================================
-    // ✅ BACKGROUND AUTO-REFRESH STRATEGY
-    // ============================================================
-    // 1. Every 5 min: cheap ping (row count diff)
-    setInterval(() => {
-        if (document.hidden) return;
-        pingForChanges();
-    }, CONFIG.CACHE_TTL);
-
-    // 2. On visibility change (returning to tab)
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-            const ts = Number(localStorage.getItem(CACHE_TS_KEY) || 0);
-            if (Date.now() - ts > CONFIG.CACHE_TTL) silentRefresh();
-        }
-    });
-
-    // 3. On window focus (throttled to 30s)
-    window.addEventListener('focus', () => {
-        if (Date.now() - focusThrottle < 30000) return;
-        focusThrottle = Date.now();
-        const ts = Number(localStorage.getItem(CACHE_TS_KEY) || 0);
-        if (Date.now() - ts > CONFIG.CACHE_TTL) silentRefresh();
-    });
-
-    // 4. Clean up on unload (prevent memory leak in SPA contexts)
-    window.addEventListener('beforeunload', () => {
-        clearTimeout(searchDebounceTimer);
-    });
-
-    console.log('✅ JR & 3rd Std Result — OPTIMIZED JS Loaded');
-    console.log('📥 Admission:', CONFIG.ADMISSION_SPREADSHEET_ID, '/', CONFIG.ADMISSION_SHEET);
-    console.log('📤 Target:', CONFIG.SPREADSHEET_ID, '/', CONFIG.SHEET_NAME);
-    console.log('⚡ Cache TTL:', CONFIG.CACHE_TTL / 1000, 'seconds');
-}
-
-// ================================================================
-// 🚦 BOOTSTRAP — Run after DOM ready
-// ================================================================
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-} else {
-    // DOM already parsed (script loaded late)
-    setTimeout(init, 0);
-}
-
+    // Load records
+    if (typeof checkAdminAuth === 'function' && !checkAdminAuth()) return;
+    loadRecords();
+});
 </script>
 
 </body>
